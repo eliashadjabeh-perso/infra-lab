@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # ajoute pipefail
+
+jobs:
+  qualite:
+    name: Qualité
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Installer les outils Ansible
+        run: |
+          python3 -m venv "$RUNNER_TEMP/outils"
+          "$RUNNER_TEMP/outils/bin/pip" install --quiet -r ansible/requirements.txt
+          echo "$RUNNER_TEMP/outils/bin" >>"$GITHUB_PATH"
+      - name: Installer la collection Ansible
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+      - name: yamllint
+        run: yamllint --strict .
+      - name: ansible-lint
+        working-directory: ansible
+        run: ansible-lint --offline --strict
+      - name: docker compose config
+        run: POSTGRES_PASSWORD="$(openssl rand -hex 8)" docker compose config --quiet
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      VERSION: 8.30.1
+      EMPREINTE: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tout l'historique
+          persist-credentials: false
+      - name: Installer gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$VERSION"
+          curl -fsSL -o gitleaks.tar.gz "$base/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$EMPREINTE  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Chercher des secrets dans tout l'historique
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose .'
+      - name: Test inverse, un faux jeton doit être trouvé
+        run: |
+          mkdir "$RUNNER_TEMP/piege"
+          echo "jeton = ghp_$(openssl rand -hex 18)" >"$RUNNER_TEMP/piege/config.txt"
+          if "$RUNNER_TEMP/gitleaks" dir --redact "$RUNNER_TEMP/piege"; then
+            echo "ÉCHEC : gitleaks n'a pas vu le faux jeton" >&2
+            exit 1
+          fi
+
+  durcissement:
+    name: Durcissement
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Installer Ansible
+        run: |
+          python3 -m venv "$RUNNER_TEMP/outils"
+          "$RUNNER_TEMP/outils/bin/pip" install --quiet -r ansible/requirements.txt
+          echo "$RUNNER_TEMP/outils/bin" >>"$GITHUB_PATH"
+      - name: Installer la collection Ansible
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+      - name: Durcir deux fois, puis contrôler
+        run: scripts/tester-durcissement.sh
+
+  restauration:
+    name: Restauration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Installer age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Sauvegarder, détruire, restaurer, comparer
+        run: scripts/tester-restauration.sh
+      - name: Rejouer les commandes du README sur un Ubuntu vierge
+        run: scripts/tester-machine-vierge.sh

@@ -1,0 +1,45 @@
+---
+- name: Configurer fail2ban
+  ansible.builtin.copy:
+    src: fail2ban.local
+    dest: /etc/fail2ban/jail.d/durcissement.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recharger fail2ban
+
+- name: Déposer les règles auditd
+  ansible.builtin.copy:
+    src: audit.rules
+    dest: /etc/audit/rules.d/50-durcissement.rules
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Recharger les règles auditd
+
+- name: Activer les mises à jour de sécurité automatiques
+  ansible.builtin.copy:
+    src: 20auto-upgrades
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Régler le noyau
+  ansible.builtin.copy:
+    src: sysctl.conf
+    dest: /etc/sysctl.d/60-durcissement.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Appliquer les réglages du noyau
+
+- name: Démarrer les services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - auditd
+    - fail2ban
+    - unattended-upgrades

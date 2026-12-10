@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+cle-*.txt
+
+# Sauvegardes
+sauvegardes/
+*.age
+*.age.sha256
+*.sql
+*.sql.gz
+
+# Python, Ansible
+__pycache__/
+.venv/
+*.retry
+.ansible/

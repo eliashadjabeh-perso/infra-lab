@@ -1,0 +1,18 @@
+---
+# Durcit un serveur Ubuntu 24.04.
+# Essai à blanc : ansible-playbook -i serveur.example.com, playbook.yml --check --diff
+- name: Durcir un serveur Ubuntu 24.04
+  hosts: all
+  become: true
+
+  pre_tasks:
+    - name: Vérifier le système
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] == '24.04'
+        fail_msg: Ce playbook n'est testé que sur Ubuntu 24.04.
+        quiet: true
+
+  roles:
+    - role: durcissement

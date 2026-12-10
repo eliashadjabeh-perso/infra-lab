@@ -1,0 +1,8 @@
+---
+# Ports TCP ouverts. Le premier est celui de SSH : il doit correspondre au port
+# réel du serveur, sinon le pare-feu coupe l'accès.
+durcissement_ports_tcp: ["22", "80", "443"]
+
+# Refuse de désactiver les mots de passe SSH si le compte qui lance Ansible n'a
+# pas de clé publique sur le serveur : on s'enfermerait dehors.
+durcissement_verifier_cle: true

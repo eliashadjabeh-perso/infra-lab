@@ -1,0 +1,11 @@
+extends: default
+
+rules:
+  document-start: disable
+  line-length:
+    max: 120
+  comments:
+    min-spaces-from-content: 1
+  # « on: » est un mot-clé de GitHub Actions.
+  truthy:
+    check-keys: false

@@ -1,0 +1,22 @@
+---
+- name: Installer les outils de sécurité
+  ansible.builtin.apt:
+    name:
+      - auditd
+      - fail2ban
+      - openssh-server
+      - python3-systemd # lecture du journal par fail2ban
+      - ufw
+      - unattended-upgrades
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configurer SSH
+  ansible.builtin.import_tasks: ssh.yml
+
+- name: Configurer le pare-feu
+  ansible.builtin.import_tasks: pare-feu.yml
+
+- name: Configurer la surveillance et les mises à jour
+  ansible.builtin.import_tasks: systeme.yml

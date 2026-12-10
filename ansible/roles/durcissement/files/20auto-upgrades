@@ -1,0 +1,4 @@
+// Géré par Ansible. Par défaut, Ubuntu n'installe ainsi que les mises à jour de
+// sécurité, sans redémarrer tout seul : le redémarrage reste une décision humaine.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";

@@ -1,0 +1,16 @@
+# Géré par Ansible.
+# Trace toute écriture (w) ou changement de droits (a) sur les fichiers sensibles.
+# Recherche : ausearch -k comptes
+
+# Comptes et groupes
+-w /etc/passwd -p wa -k comptes
+-w /etc/shadow -p wa -k comptes
+-w /etc/group -p wa -k comptes
+
+# Droits d'administration
+-w /etc/sudoers -p wa -k sudo
+-w /etc/sudoers.d -p wa -k sudo
+
+# Accès à distance
+-w /etc/ssh/sshd_config -p wa -k ssh
+-w /etc/ssh/sshd_config.d -p wa -k ssh

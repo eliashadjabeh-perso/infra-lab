@@ -1,0 +1,4 @@
+# ansible-core 2.22 demande Python 3.13 ; Ubuntu 24.04 fournit Python 3.12.
+ansible-core==2.21.7
+ansible-lint==26.11.1
+yamllint==1.38.0

@@ -1,0 +1,38 @@
+---
+- name: Chercher la clé publique du compte d'administration
+  ansible.builtin.stat:
+    path: "~{{ ansible_facts['env']['SUDO_USER'] | default('root') }}/.ssh/authorized_keys"
+  register: durcissement_cle
+  when: durcissement_verifier_cle | bool
+
+- name: Refuser de s'enfermer dehors
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['env']['SUDO_USER'] | default('root') != 'root'
+      - durcissement_cle.stat.exists
+      - durcissement_cle.stat.size > 0
+    fail_msg: >-
+      Se connecter avec un compte sudo (pas root) qui a une clé publique dans
+      ~/.ssh/authorized_keys : root et les mots de passe vont être refusés.
+    quiet: true
+  when: durcissement_verifier_cle | bool
+
+- name: Démarrer SSH
+  ansible.builtin.service:
+    name: ssh
+    state: started
+    enabled: true
+
+# Préfixe 00 : sshd garde la première valeur lue. Ce fichier passe donc avant
+# 50-cloud-init.conf, qui réactive souvent les mots de passe sur les VPS.
+- name: Interdire root et les mots de passe
+  ansible.builtin.copy:
+    src: sshd.conf
+    dest: /etc/ssh/sshd_config.d/00-durcissement.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify:
+    - Vérifier la configuration SSH complète
+    - Recharger SSH

@@ -1,0 +1,16 @@
+{
+	admin off
+	persist_config off
+}
+
+# Laboratoire : HTTP sur localhost, sans certificat. Un vrai serveur demanderait
+# un nom de domaine ici, les ports 80 et 443, et un volume durable pour /data.
+:8080 {
+	header {
+		Content-Security-Policy "default-src 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	reverse_proxy app:8000
+}

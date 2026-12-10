@@ -1,0 +1,25 @@
+---
+# Les handlers s'exécutent dans l'ordre de ce fichier. Si la vérification de SSH
+# échoue, le playbook s'arrête et l'ancienne configuration reste active.
+- name: Vérifier la configuration SSH complète
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+
+- name: Recharger SSH
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+
+- name: Recharger fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted
+
+# systemd refuse de redémarrer auditd à la main : on recharge ses règles.
+- name: Recharger les règles auditd
+  ansible.builtin.command: /usr/sbin/augenrules --load
+  changed_when: true
+
+- name: Appliquer les réglages du noyau
+  ansible.builtin.command: /usr/sbin/sysctl --load /etc/sysctl.d/60-durcissement.conf
+  changed_when: true

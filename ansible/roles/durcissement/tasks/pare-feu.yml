@@ -1,0 +1,17 @@
+---
+# L'ordre compte : SSH est autorisé avant que le pare-feu soit activé.
+- name: Autoriser SSH, HTTP et HTTPS
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ durcissement_ports_tcp }}"
+
+- name: Refuser le reste en entrée
+  community.general.ufw:
+    direction: incoming
+    default: deny
+
+- name: Activer le pare-feu
+  community.general.ufw:
+    state: enabled
