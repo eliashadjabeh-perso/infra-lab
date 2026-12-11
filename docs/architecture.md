@@ -56,6 +56,7 @@ flowchart LR
 | Réglage | Raison |
 |---|---|
 | SSH par clé seulement, sans root | Supprime les attaques par mot de passe. |
+| Tunnels SSH interdits | Une clé volée ne sert pas à rebondir vers les services internes. En échange, plus de tunnel pour dépanner. |
 | Fichier `00-durcissement.conf` | `sshd` garde la première valeur lue. Le préfixe `00` passe avant `50-cloud-init.conf`, qui réactive souvent les mots de passe sur les VPS. |
 | `sshd -t` avant de recharger | Une erreur de syntaxe couperait l'accès au serveur. |
 | Vérification de la clé d'abord | Le playbook refuse de couper les mots de passe si le compte n'a pas de clé. |

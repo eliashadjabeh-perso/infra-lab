@@ -49,6 +49,8 @@ echo "== État réel de la machine"
 attendre "SSH refuse root" no sshd_effectif permitrootlogin
 attendre "SSH refuse les mots de passe" no sshd_effectif passwordauthentication
 attendre "SSH accepte les clés" yes sshd_effectif pubkeyauthentication
+attendre "SSH refuse les tunnels TCP" no sshd_effectif allowtcpforwarding
+attendre "SSH refuse les tunnels vers un socket" no sshd_effectif allowstreamlocalforwarding
 attendre "seuls 22, 80 et 443 sont ouverts" "22/tcp 80/tcp 443/tcp" ports_ouverts
 attendre "le reste est refusé en entrée" deny politique_entrante
 attendre "auditd surveille 7 chemins" 7 regles_audit
