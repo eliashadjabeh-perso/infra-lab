@@ -60,7 +60,7 @@ flowchart LR
 | `sshd -t` avant de recharger | Une erreur de syntaxe couperait l'accès au serveur. |
 | Vérification de la clé d'abord | Le playbook refuse de couper les mots de passe si le compte n'a pas de clé. |
 | Port SSH autorisé avant d'activer ufw | Sinon le pare-feu couperait la connexion d'Ansible. |
-| fail2ban | Bloque une heure une adresse après 5 échecs en 10 minutes. |
+| fail2ban | Bloque 24 heures une adresse après 5 échecs en 10 minutes. |
 | auditd | Garde une trace de toute modification des comptes, de sudo et de SSH. |
 | Mises à jour de sécurité automatiques | Sans redémarrage automatique, qui reste une décision humaine. |
 
