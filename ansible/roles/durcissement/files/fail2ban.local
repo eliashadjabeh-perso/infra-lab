@@ -1,9 +1,10 @@
 # Géré par Ansible.
-# 5 échecs SSH en 10 minutes : adresse bloquée une heure, au niveau de ufw.
+# 5 échecs SSH en 10 minutes : adresse bloquée 24 heures, au niveau de ufw.
+# Les mots de passe sont déjà refusés : ceux qui insistent sont surtout des robots.
 [sshd]
 enabled = true
 backend = systemd
 banaction = ufw
 maxretry = 5
 findtime = 10m
-bantime = 1h
+bantime = 24h
