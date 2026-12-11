@@ -51,7 +51,7 @@ git clone https://github.com/eliashadjabeh-perso/infra-lab.git && cd infra-lab
 sudo ./scripts/tester-restauration.sh
 ```
 
-Le test crée ses propres secrets et conteneurs, puis efface tout.
+Le test crée ses propres secrets et conteneurs, puis efface ses conteneurs et ses données.
 
 ## Mes choix
 
@@ -66,7 +66,7 @@ Le détail est dans [docs/architecture.md](docs/architecture.md).
 ## Les limites
 
 - C'est un laboratoire : il n'a jamais servi de vrais utilisateurs.
-- Pas de copie hors site. C'est pourtant ce qui nous avait sauvés : ce serait mon premier ajout en production.
+- Pas de copie hors du serveur. C'est pourtant une sauvegarde sur un réseau séparé qui nous avait sauvés : ce serait mon premier ajout en production.
 - Pas de planification ni d'alerte : la sauvegarde se lance à la main.
 - Un seul serveur, sans haute disponibilité, en HTTP sur localhost.
 - La CI teste le durcissement et Docker sur deux machines différentes.
